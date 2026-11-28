@@ -24,6 +24,8 @@ jobs:
             os: ubuntu-24.04
           - language: scala
             os: ubuntu-latest
+          - language: php
+            os: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
