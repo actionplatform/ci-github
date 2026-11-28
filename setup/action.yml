@@ -77,17 +77,13 @@ runs:
       id: php
       shell: bash
       run: |
-        version=""
-        if [ -f .php-version ]; then
-          version=$(grep -oE '[0-9]+\.[0-9]+' .php-version | head -1)
-        elif [ -f composer.json ]; then
-          version=$(jq -r '.config.platform.php // .require.php // ""' composer.json | grep -oE '[0-9]+\.[0-9]+' | head -1)
-        fi
-        echo "version=${version:-8.3}" >> "$GITHUB_OUTPUT"
+        . "${{ steps.fetch.outputs.dir }}/lib.sh"
+        echo "version=$(ap_php_version)" >> "$GITHUB_OUTPUT"
     - if: steps.lang.outputs.language == 'php'
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ steps.php.outputs.version }}
+        tools: composer
     - if: steps.lang.outputs.language == 'java'
       id: java
       shell: bash

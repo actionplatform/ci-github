@@ -25,7 +25,7 @@ steps:
 | `csharp` | `actions/setup-dotnet` | `global.json`, else .NET 9 |
 | `elixir` | `erlef/setup-beam` | `.tool-versions`, else Elixir 1.18 on OTP 27 |
 | `swift` | `vapor/swiftly-action` | `.swift-version`, else 6.0 |
-| `php` | `shivammathur/setup-php` | `.php-version`, else `composer.json` (`config.platform.php`, then `require.php`), else PHP 8.3 |
+| `php` | `shivammathur/setup-php` | `.php-version`, else `composer.json` (`config.platform.php`, then the lower bound of `require.php`), else PHP 8.6 |
 | `scala` | `actions/setup-java` (Temurin 17) + `sbt/setup-sbt` | fixed |
 
 Swift has no toolchain for `ubuntu-latest` (Ubuntu 26.04) yet: run swift jobs on `ubuntu-24.04`.
