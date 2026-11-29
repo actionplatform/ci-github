@@ -24,10 +24,7 @@ runs:
       run: |
         dir="$RUNNER_TEMP/ap-scripts"
         mkdir -p "$dir"
-        for s in lib setup check release conventional-commit; do
-          curl -fsSL "https://raw.githubusercontent.com/actionplatform/ci-scripts/v1/$s.sh" -o "$dir/$s.sh"
-        done
-        chmod +x "$dir"/*.sh
+        curl -fsSL https://github.com/actionplatform/ci-scripts/archive/refs/tags/v1.tar.gz | tar -xz -C "$dir" --strip-components=1
         echo "dir=$dir" >> "$GITHUB_OUTPUT"
     - id: lang
       shell: bash
