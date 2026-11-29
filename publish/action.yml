@@ -1,5 +1,5 @@
 name: Publish
-description: Build and publish a library for the registry the platform named (reads platform.toml; PyPI through trusted publishing unless a token is given).
+description: Build and publish a library for the registry the platform named (reads platform.toml; PyPI and npm through trusted publishing unless a token is given).
 
 inputs:
   version:
@@ -13,7 +13,7 @@ inputs:
     required: false
     default: ""
   pypi-token:
-    description: PyPI API token; empty means trusted publishing (id-token permission required)
+    description: PyPI API token; empty means trusted publishing (id-token write permission required)
     required: false
     default: ""
   npm-token:
@@ -34,13 +34,6 @@ runs:
         done
         chmod +x "$dir"/*.sh
         echo "dir=$dir" >> "$GITHUB_OUTPUT"
-    - id: lang
-      shell: bash
-      env:
-        AP_LANGUAGE: ${{ inputs.language }}
-      run: |
-        . "${{ steps.fetch.outputs.dir }}/lib.sh"
-        echo "language=$(ap_language)" >> "$GITHUB_OUTPUT"
     - shell: bash
       env:
         AP_LANGUAGE: ${{ inputs.language }}
@@ -49,7 +42,3 @@ runs:
         PYPI_TOKEN: ${{ inputs.pypi-token }}
         NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
       run: "${{ steps.fetch.outputs.dir }}/publish.sh"
-    - if: steps.lang.outputs.language == 'python' && inputs.pypi-token == ''
-      uses: pypa/gh-action-pypi-publish@release/v1
-      with:
-        repository-url: ${{ inputs.registry == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
