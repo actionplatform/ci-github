@@ -27,10 +27,10 @@ jobs:
           - language: php
             os: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           path: ap-action
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           repository: actionplatform/ci-scripts
           ref: v1
