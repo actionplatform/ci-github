@@ -3,7 +3,7 @@ description: Toolchain + dependencies for the project language (reads platform.t
 
 inputs:
   language:
-    description: python | go | node | php | java | rust | ruby | csharp | elixir | swift | scala (default reads platform.toml)
+    description: python | go | node | php | java | kotlin | rust | ruby | csharp | elixir | swift | scala (default reads platform.toml)
     required: false
     default: ""
   install:
@@ -43,10 +43,12 @@ runs:
       run: |
         if [ -f .python-version ]; then
           echo "file=.python-version" >> "$GITHUB_OUTPUT"
+        elif [ -f .tool-versions ] && grep -q '^python ' .tool-versions; then
+          echo "file=.tool-versions" >> "$GITHUB_OUTPUT"
         elif [ -f pyproject.toml ] && grep -Eq '^\s*(requires-python|python)\s*=' pyproject.toml; then
           echo "file=pyproject.toml" >> "$GITHUB_OUTPUT"
         else
-          echo "version=3.12" >> "$GITHUB_OUTPUT"
+          echo "version=3.14" >> "$GITHUB_OUTPUT"
         fi
     - if: steps.lang.outputs.language == 'python'
       uses: actions/setup-python@v6
@@ -54,9 +56,19 @@ runs:
         python-version-file: ${{ steps.py.outputs.file }}
         python-version: ${{ steps.py.outputs.version }}
     - if: steps.lang.outputs.language == 'go'
+      id: go
+      shell: bash
+      run: |
+        if [ -f go.mod ]; then
+          echo "file=go.mod" >> "$GITHUB_OUTPUT"
+        else
+          echo "version=stable" >> "$GITHUB_OUTPUT"
+        fi
+    - if: steps.lang.outputs.language == 'go'
       uses: actions/setup-go@v6
       with:
-        go-version-file: go.mod
+        go-version-file: ${{ steps.go.outputs.file }}
+        go-version: ${{ steps.go.outputs.version }}
     - if: steps.lang.outputs.language == 'node'
       id: node
       shell: bash
@@ -68,10 +80,22 @@ runs:
         elif [ -f pnpm-lock.yaml ]; then
           echo "cache=pnpm" >> "$GITHUB_OUTPUT"
         fi
+        if [ -f .nvmrc ]; then
+          echo "file=.nvmrc" >> "$GITHUB_OUTPUT"
+        elif [ -f .node-version ]; then
+          echo "file=.node-version" >> "$GITHUB_OUTPUT"
+        elif [ -f .tool-versions ] && grep -Eq '^(node|nodejs) ' .tool-versions; then
+          echo "file=.tool-versions" >> "$GITHUB_OUTPUT"
+        elif [ -f package.json ] && jq -e '.volta.node // .engines.node // (.devEngines.runtime | if type == "array" then map(select(.name == "node")) | .[0] else . end | .version?) // empty' package.json >/dev/null 2>&1; then
+          echo "file=package.json" >> "$GITHUB_OUTPUT"
+        else
+          echo "version=lts/*" >> "$GITHUB_OUTPUT"
+        fi
     - if: steps.lang.outputs.language == 'node'
       uses: actions/setup-node@v5
       with:
-        node-version-file: .nvmrc
+        node-version-file: ${{ steps.node.outputs.file }}
+        node-version: ${{ steps.node.outputs.version }}
         cache: ${{ steps.node.outputs.cache }}
     - if: steps.lang.outputs.language == 'php'
       id: php
@@ -84,30 +108,72 @@ runs:
       with:
         php-version: ${{ steps.php.outputs.version }}
         tools: composer
-    - if: steps.lang.outputs.language == 'java'
+    - if: contains(fromJSON('["java", "kotlin", "scala"]'), steps.lang.outputs.language)
       id: java
       shell: bash
       run: |
         if [ -f .java-version ]; then
           echo "file=.java-version" >> "$GITHUB_OUTPUT"
+        elif [ -f .tool-versions ] && grep -q '^java ' .tool-versions; then
+          echo "file=.tool-versions" >> "$GITHUB_OUTPUT"
+        elif [ -f .sdkmanrc ] && grep -q '^java=' .sdkmanrc; then
+          echo "file=.sdkmanrc" >> "$GITHUB_OUTPUT"
         else
-          echo "version=17" >> "$GITHUB_OUTPUT"
+          echo "version=25" >> "$GITHUB_OUTPUT"
         fi
-    - if: steps.lang.outputs.language == 'java'
+        if [ "${{ steps.lang.outputs.language }}" = scala ]; then
+          echo "cache=sbt" >> "$GITHUB_OUTPUT"
+        elif [ -f pom.xml ]; then
+          echo "cache=maven" >> "$GITHUB_OUTPUT"
+        elif [ -f build.gradle ] || [ -f build.gradle.kts ] || [ -f settings.gradle ] || [ -f settings.gradle.kts ]; then
+          echo "cache=gradle" >> "$GITHUB_OUTPUT"
+          echo "gradle=true" >> "$GITHUB_OUTPUT"
+          [ -x gradlew ] || echo "gradle-version=current" >> "$GITHUB_OUTPUT"
+        else
+          echo "cache=maven" >> "$GITHUB_OUTPUT"
+        fi
+    - if: contains(fromJSON('["java", "kotlin", "scala"]'), steps.lang.outputs.language)
       uses: actions/setup-java@v5
       with:
         distribution: temurin
         java-version-file: ${{ steps.java.outputs.file }}
         java-version: ${{ steps.java.outputs.version }}
-        cache: maven
-    - if: steps.lang.outputs.language == 'rust'
-      uses: dtolnay/rust-toolchain@stable
+        cache: ${{ steps.java.outputs.cache }}
+    - if: steps.java.outputs.gradle == 'true'
+      uses: gradle/actions/setup-gradle@v6
       with:
+        gradle-version: ${{ steps.java.outputs.gradle-version }}
+    - if: steps.lang.outputs.language == 'scala'
+      uses: sbt/setup-sbt@v1
+    - if: steps.lang.outputs.language == 'rust'
+      id: rust
+      shell: bash
+      run: |
+        channel=""
+        if [ -f rust-toolchain.toml ]; then
+          channel=$(sed -n -E 's/^[[:space:]]*channel[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' rust-toolchain.toml | head -1)
+        elif [ -f rust-toolchain ]; then
+          channel=$(grep -v '^\s*$' rust-toolchain | head -1 | tr -d '[:space:]')
+        fi
+        echo "toolchain=${channel:-stable}" >> "$GITHUB_OUTPUT"
+    - if: steps.lang.outputs.language == 'rust'
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: ${{ steps.rust.outputs.toolchain }}
         components: rustfmt, clippy
+    - if: steps.lang.outputs.language == 'ruby'
+      id: ruby
+      shell: bash
+      run: |
+        if [ -f .ruby-version ] || [ -f .tool-versions ] || [ -f mise.toml ]; then
+          echo "version=default" >> "$GITHUB_OUTPUT"
+        else
+          echo "version=ruby" >> "$GITHUB_OUTPUT"
+        fi
     - if: steps.lang.outputs.language == 'ruby'
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: .ruby-version
+        ruby-version: ${{ steps.ruby.outputs.version }}
         bundler-cache: true
 
     - if: steps.lang.outputs.language == 'csharp'
@@ -117,7 +183,7 @@ runs:
         if [ -f global.json ]; then
           echo "file=global.json" >> "$GITHUB_OUTPUT"
         else
-          echo "version=9.0.x" >> "$GITHUB_OUTPUT"
+          echo "version=10.0.x" >> "$GITHUB_OUTPUT"
         fi
     - if: steps.lang.outputs.language == 'csharp'
       uses: actions/setup-dotnet@v5
@@ -133,8 +199,8 @@ runs:
           echo "type=strict" >> "$GITHUB_OUTPUT"
         else
           echo "type=loose" >> "$GITHUB_OUTPUT"
-          echo "elixir=1.18" >> "$GITHUB_OUTPUT"
-          echo "otp=27" >> "$GITHUB_OUTPUT"
+          echo "elixir=1.20" >> "$GITHUB_OUTPUT"
+          echo "otp=28" >> "$GITHUB_OUTPUT"
         fi
     - if: steps.lang.outputs.language == 'elixir'
       uses: erlef/setup-beam@v1
@@ -150,20 +216,12 @@ runs:
         if [ -f .swift-version ]; then
           echo "version=$(tr -d '[:space:]' < .swift-version)" >> "$GITHUB_OUTPUT"
         else
-          echo "version=6.0" >> "$GITHUB_OUTPUT"
+          echo "version=6.4" >> "$GITHUB_OUTPUT"
         fi
     - if: steps.lang.outputs.language == 'swift'
       uses: vapor/swiftly-action@v0.2
       with:
         toolchain: ${{ steps.swift.outputs.version }}
-    - if: steps.lang.outputs.language == 'scala'
-      uses: actions/setup-java@v5
-      with:
-        distribution: temurin
-        java-version: "17"
-        cache: sbt
-    - if: steps.lang.outputs.language == 'scala'
-      uses: sbt/setup-sbt@v1
 
     - shell: bash
       env:

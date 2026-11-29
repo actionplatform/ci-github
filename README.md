@@ -22,11 +22,17 @@ steps:
 
 | Language | Installed with | Version from |
 |----------|----------------|--------------|
-| `csharp` | `actions/setup-dotnet` | `global.json`, else .NET 9 |
-| `elixir` | `erlef/setup-beam` | `.tool-versions`, else Elixir 1.18 on OTP 27 |
-| `swift` | `vapor/swiftly-action` | `.swift-version`, else 6.0 |
-| `php` | `shivammathur/setup-php` | `.php-version`, else `composer.json` (`config.platform.php`, then the lower bound of `require.php`), else PHP 8.6 |
-| `scala` | `actions/setup-java` (Temurin 17) + `sbt/setup-sbt` | fixed |
+| `python` | `actions/setup-python` | `.python-version`, `.tool-versions`, `pyproject.toml` (`requires-python`), else 3.14 |
+| `go` | `actions/setup-go` | `go.mod` (`go`, `toolchain`), else the latest stable |
+| `node` | `actions/setup-node` | `.nvmrc`, `.node-version`, `.tool-versions`, `package.json` (`volta`, `engines`, `devEngines`), else the latest LTS |
+| `php` | `shivammathur/setup-php` + Composer | `.php-version`, else `composer.json` (`config.platform.php`, then the lower bound of `require.php`), else PHP 8.6 |
+| `java`, `kotlin` | `actions/setup-java` (Temurin), `gradle/actions/setup-gradle` for Gradle builds | `.java-version`, `.tool-versions`, `.sdkmanrc`, else Java 25; Gradle from `gradlew`, else the current release |
+| `scala` | `actions/setup-java` (Temurin) + `sbt/setup-sbt` | Java as above; sbt from `project/build.properties` |
+| `rust` | `dtolnay/rust-toolchain` (rustfmt, clippy) | `rust-toolchain.toml` / `rust-toolchain` channel, else stable |
+| `ruby` | `ruby/setup-ruby` (bundler cache) | `.ruby-version`, `.tool-versions`, `mise.toml`, else the latest stable |
+| `csharp` | `actions/setup-dotnet` | `global.json`, else .NET 10 |
+| `elixir` | `erlef/setup-beam` | `.tool-versions`, else Elixir 1.20 on OTP 28 |
+| `swift` | `vapor/swiftly-action` | `.swift-version`, else 6.4 |
 
 Swift has no toolchain for `ubuntu-latest` (Ubuntu 26.04) yet: run swift jobs on `ubuntu-24.04`.
 
