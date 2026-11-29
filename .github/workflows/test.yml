@@ -16,6 +16,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - language: python
+            os: ubuntu-latest
+          - language: node
+            os: ubuntu-latest
+          - language: go
+            os: ubuntu-latest
+          - language: java
+            os: ubuntu-latest
+          - language: kotlin
+            os: ubuntu-latest
+          - language: php
+            os: ubuntu-latest
+          - language: ruby
+            os: ubuntu-latest
+          - language: rust
+            os: ubuntu-latest
           - language: csharp
             os: ubuntu-latest
           - language: elixir
@@ -23,8 +39,6 @@ jobs:
           - language: swift
             os: ubuntu-24.04
           - language: scala
-            os: ubuntu-latest
-          - language: php
             os: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
