@@ -78,6 +78,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: pypi
     permissions:
       contents: read
       id-token: write
@@ -89,6 +90,8 @@ jobs:
           version: ${{ inputs.version }}
           registry: ${{ inputs.registry }}
 ```
+
+A composite action cannot declare a GitHub Environment; the calling job does. With `environment: pypi` on the job, the OIDC token used by the PyPI step carries the environment, so the PyPI trusted publisher can be pinned to Environment name `pypi`. Once the publisher requires it, a job without the environment cannot publish.
 
 ## Toolchains
 
