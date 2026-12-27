@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.6.0 — 2026-12-27
+
+### Bug Fixes
+- pin ci-scripts to a commit SHA and accept a scripts-ref input (#31) (#39)
+
 ## v0.5.1 — 2026-12-20
 
 ### Docs
