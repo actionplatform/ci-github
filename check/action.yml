@@ -6,16 +6,22 @@ inputs:
     description: Override the language from platform.toml
     required: false
     default: ""
+  scripts-ref:
+    description: ci-scripts ref to run (commit SHA, tag or branch); default the commit pinned by this release
+    required: false
+    default: "2cfac74a4fd144ee228d9bb995d50cd4d9f06a56"
 
 runs:
   using: composite
   steps:
     - id: fetch
       shell: bash
+      env:
+        AP_SCRIPTS_REF: ${{ inputs.scripts-ref }}
       run: |
         dir="$RUNNER_TEMP/ap-scripts"
         mkdir -p "$dir"
-        curl -fsSL https://github.com/actionplatform/ci-scripts/archive/refs/tags/v1.tar.gz | tar -xz -C "$dir" --strip-components=1
+        curl -fsSL "https://github.com/actionplatform/ci-scripts/archive/$AP_SCRIPTS_REF.tar.gz" | tar -xz -C "$dir" --strip-components=1
         echo "dir=$dir" >> "$GITHUB_OUTPUT"
     - shell: bash
       env:
