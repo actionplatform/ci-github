@@ -9,6 +9,16 @@ permissions:
   contents: read
 
 jobs:
+  pins:
+    name: pinned scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          pins=$(grep -A3 -h '^  scripts-ref:' */action.yml | sed -n -E 's/^    default: "([0-9a-f]{40})"$/\1/p')
+          test "$(echo "$pins" | wc -l)" -eq "$(ls */action.yml | wc -l)"
+          test "$(echo "$pins" | sort -u | wc -l)" -eq 1
+          ! grep -n 'ci-scripts/archive/refs' */action.yml
   languages:
     name: ${{ matrix.language }}
     runs-on: ${{ matrix.os }}
