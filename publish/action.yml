@@ -1,5 +1,5 @@
 name: Publish
-description: Build and publish a library for the registry the platform named (reads platform.toml; PyPI and npm through trusted publishing unless a token is given).
+description: Build and publish a library for the registry the platform named (PyPI and npm through trusted publishing unless a token is given).
 
 inputs:
   version:
@@ -9,7 +9,7 @@ inputs:
     description: Where it goes — the scope's name (pypi, testpypi, npm, npm-next, …)
     required: true
   language:
-    description: Override the language from platform.toml
+    description: Project language, as in setup
     required: false
     default: ""
   pypi-token:
@@ -23,7 +23,7 @@ inputs:
   scripts-ref:
     description: ci-scripts ref to run (commit SHA, tag or branch); default the commit pinned by this release
     required: false
-    default: "2cfac74a4fd144ee228d9bb995d50cd4d9f06a56"
+    default: "c2c94f45e37c43d867c79273bad33bdbc8447a14"
 
 runs:
   using: composite

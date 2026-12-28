@@ -61,6 +61,10 @@ jobs:
           path: ap-fixtures
       - run: |
           cp -R "ap-fixtures/tests/fixtures/${{ matrix.language }}/." .
-          rm -rf ap-fixtures
+          rm -rf ap-fixtures platform.toml
       - uses: ./ap-action/setup
+        with:
+          language: ${{ matrix.language }}
       - uses: ./ap-action/check
+        with:
+          language: ${{ matrix.language }}
