@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.0 — 2026-12-28
+
+### Features
+- **check:** accept the project type and run ci-scripts 0.5.5 (#41) (#42)
+
 ## v0.6.0 — 2026-12-27
 
 ### Bug Fixes
